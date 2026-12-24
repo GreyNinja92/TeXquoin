@@ -9,6 +9,13 @@
 </p>
 
 <p align="center">
+  <a href="https://texsuite.amplify.app">Website</a> ·
+  <a href="https://texsuite.amplify.app/install-latex-on-mac/">Install guide</a> ·
+  <a href="https://texsuite.amplify.app/mactex-alternative/">Compared with MacTeX</a> ·
+  <a href="https://texsuite.amplify.app/faq/">FAQ</a>
+</p>
+
+<p align="center">
   <img src="docs/screenshot.png" width="720" alt="The TeXsuite window, with the three apps and three sizes of TeX to choose from">
 </p>
 
