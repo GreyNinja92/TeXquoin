@@ -1,0 +1,27 @@
+{
+  "texfolio": {
+    "width": 2560,
+    "height": 1640,
+    "corner": 1.88
+  },
+  "claude": {
+    "width": 2560,
+    "height": 1640,
+    "corner": 1.88
+  },
+  "bibstudio": {
+    "width": 2640,
+    "height": 1640,
+    "corner": 1.82
+  },
+  "texset": {
+    "width": 1224,
+    "height": 978,
+    "corner": 2.21
+  },
+  "setup": {
+    "width": 1440,
+    "height": 1264,
+    "corner": 3.33
+  }
+}
