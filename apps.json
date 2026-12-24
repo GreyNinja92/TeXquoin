@@ -1,0 +1,32 @@
+[
+  {
+    "name": "TeXfolio",
+    "bundleID": "dev.texfolio.TeXfolio",
+    "repository": "GreyNinja92/TeXfolio",
+    "tag": "v0.1.0",
+    "asset": "TeXfolio-0.1.0.zip",
+    "sha256": "f4d929157cb234ee615d44bf9d1215af2f89ab39a6747240e1fb4f7458b92150",
+    "summary": "Write LaTeX and see it typeset",
+    "licence": "BSD 3-Clause"
+  },
+  {
+    "name": "BibStudio",
+    "bundleID": "dev.bibstudio.BibStudio",
+    "repository": "GreyNinja92/BibStudio",
+    "tag": "v0.3.2",
+    "asset": "BibStudio-0.3.2.zip",
+    "sha256": "9ad76df404e26f7f02be28f54a208f9309f5402fc386c1d6e73d90c7870125c3",
+    "summary": "Keep your references in order",
+    "licence": "BSD 3-Clause"
+  },
+  {
+    "name": "TeXset",
+    "bundleID": "dev.texset.TeXset",
+    "repository": "GreyNinja92/TeXset",
+    "tag": "v0.1.1",
+    "asset": "TeXset.zip",
+    "sha256": "100edd99e51d49aad3c35b674b491dc35ba95532e9303c10c78cafb3a2137331",
+    "summary": "Typeset one equation for any app",
+    "licence": "CeCILL v2"
+  }
+]
