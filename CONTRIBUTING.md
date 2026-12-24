@@ -32,6 +32,7 @@ mkdir /tmp/try
 $APP --root /tmp/try                                          # click through it
 $APP --root /tmp/try --unattended --size small                # or let it run
 $APP --root /tmp/try --unattended --size small --stop-after 30
+$APP --root /tmp/try --unattended --uninstall                 # into /tmp/try/Trash; --keep-apps for TeX only
 $APP --root /tmp/empty --snapshots docs                       # photograph every screen
 ```
 

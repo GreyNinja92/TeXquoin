@@ -17,6 +17,9 @@ struct TeXsuiteApp: App {
         .restorationBehavior(.disabled)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(after: .appInfo) {
+                Button("Uninstall…") { SetupModel.shared.chooseWhatToRemove() }.disabled(!SetupModel.shared.canUninstall)
+            }
             CommandGroup(replacing: .help) {
                 Link("TeXsuite Help", destination: URL(string: "https://github.com/GreyNinja92/TeXsuite#readme")!)
                 Link("TeX Live Documentation", destination: URL(string: "https://tug.org/texlive/doc.html")!)
@@ -40,6 +43,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let model = SetupModel.shared
         guard model.isWorking else { return .terminateNow }
+        if model.work.kind == .removal {
+            Task {
+                await model.stop()
+                NSApp.reply(toApplicationShouldTerminate: true)
+            }
+            return .terminateLater
+        }
         let alert = NSAlert()
         alert.messageText = "Stop setting up TeX?"
         alert.informativeText = "Set-up starts again from the beginning next time."

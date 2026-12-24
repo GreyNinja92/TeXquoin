@@ -14,7 +14,8 @@ public struct Layout: Sendable, Equatable {
     public var local: URL { base.appendingPathComponent("texmf-local") }
     public var receipt: URL { base.appendingPathComponent("receipt.json") }
     public var texbin: URL { at("Library/TeX/texbin") }
-    public var defaultTeX: URL { at("Library/TeX/Distributions/.DefaultTeX/Contents") }
+    public var distributions: URL { at("Library/TeX/Distributions") }
+    public var defaultTeX: URL { distributions.appendingPathComponent(".DefaultTeX/Contents") }
     public var applications: URL { at("Applications") }
 
     // MARK: Steps that need an administrator
@@ -111,12 +112,37 @@ public struct Layout: Sendable, Equatable {
             """
     }
 
+    /// Takes away the folders TeXsuite's TeX leaves empty, for when nothing of it stays.
+    public func tidyScript() -> String {
+        preamble + """
+            D="$R/Library/TeX/Distributions"
+            if [ ! -L "$D/.DefaultTeX/Contents" ] && [ ! -e "$D/.DefaultTeX/Contents" ] && [ "$(readlink "$D/Programs/texbin" || true)" = ../.DefaultTeX/Contents/Programs/texbin ]; then
+              rm "$D/Programs/texbin"
+            fi
+            for F in "$D/.DefaultTeX" "$D/Programs" "$D" "$R/Library/TeX" "$R/usr/local/texsuite"; do
+              if [ ! -L "$F" ]; then rmdir "$F" 2>/dev/null || true; fi
+            done
+
+            """
+    }
+
+    /// Moves something to the Trash, or in a trial to a folder called Trash.
+    public func trash(_ url: URL) throws {
+        let fm = FileManager.default
+        if isSystem { return try fm.trashItem(at: url, resultingItemURL: nil) }
+        let folder = root.appendingPathComponent("Trash")
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        var target = folder.appendingPathComponent(url.lastPathComponent)
+        if fm.fileExists(atPath: target.path) { target = folder.appendingPathComponent("\(UUID().uuidString) \(url.lastPathComponent)") }
+        try fm.moveItem(at: url, to: target)
+    }
+
     /// Moves TeXsuite's TeX to the Trash. `texmf-local`, where people keep their own files, stays.
     public func trashTeX(year: Int) throws {
         guard (2000..<2100).contains(year) else { return }
         let fm = FileManager.default
         for url in [texRoot(year), receipt] where fm.fileExists(atPath: url.path) {
-            try fm.trashItem(at: url, resultingItemURL: nil)
+            try trash(url)
         }
     }
 }
@@ -154,8 +180,9 @@ public struct ExistingTeX: Equatable, Sendable {
 
     public init(root: URL, year: Int?, isTeXsuite: Bool) { (self.root, self.year, self.isTeXsuite) = (root, year, isTeXsuite) }
 
-    public static func find(_ layout: Layout) -> ExistingTeX? {
-        let bin = layout.texbin.resolvingSymlinksInPath()
+    public static func find(_ layout: Layout) -> ExistingTeX? { find(layout, texbin: layout.texbin) }
+    static func find(_ layout: Layout, texbin: URL) -> ExistingTeX? {
+        let bin = texbin.resolvingSymlinksInPath()
         guard FileManager.default.isExecutableFile(atPath: bin.appendingPathComponent("pdflatex").path) else { return nil }
         let root = bin.deletingLastPathComponent().deletingLastPathComponent()
         let release = (try? String(contentsOf: root.appendingPathComponent("release-texlive.txt"), encoding: .utf8)) ?? ""

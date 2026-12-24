@@ -28,7 +28,11 @@ enum Snapshots {
                 }),
                 ("finished", { model.pretend(existing: ours, receipt: receipt, states: installed); model.phase = .finished }),
                 ("manage", { model.phase = .managing }),
-                ("failed", { model.phase = .failed(TeXInstaller.Failure.unverified.localizedDescription); model.log = ["…"] }),
+                ("uninstall", { model.pretend(existing: ours, receipt: receipt, states: installed, successor: mac); model.chooseWhatToRemove(pretending: true) }),
+                ("uninstall-some", { model.pretend(existing: ours, receipt: receipt, states: installed); model.removesTeX = false; model.removedApps = [model.apps[1].id] }),
+                ("removing", { model.phase = .working; model.work = .init(step: "Removing TeXfolio", kind: .removal) }),
+                ("removed", { model.pretend(existing: nil, receipt: nil, states: [:]); model.phase = .removed }),
+                ("failed", { model.work = .init(); model.phase = .failed(TeXInstaller.Failure.unverified.localizedDescription); model.log = ["…"] }),
             ]
             for look in ["dark", "light"] {
                 NSApp.appearance = NSAppearance(named: look == "dark" ? .darkAqua : .aqua)

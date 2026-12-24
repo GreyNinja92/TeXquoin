@@ -31,7 +31,7 @@ TeXsuite is a small app that sets up everything you need to write with LaTeX on 
 The apps are inside TeXsuite. TeX is downloaded during set-up, so it is current from
 the first day, and you choose how much of it you want.
 
-> **Status:** early (0.1). See [Limits](#limits) before you rely on it.
+> **Status:** early (0.2). See [Limits](#limits) before you rely on it.
 
 ## Install
 
@@ -63,7 +63,8 @@ complete, and becomes the default again if you remove TeXsuite's.
 ## What it changes on your Mac
 
 - `/usr/local/texsuite/<year>` holds TeX, and belongs to you rather than to the system.
-- `/usr/local/texsuite/texmf-local` is for your own classes and styles. It is never removed.
+- `/usr/local/texsuite/texmf-local` is for your own classes and styles. If you
+  put anything in it, it is never removed.
 - `/Library/TeX` gets an entry for this TeX, in the layout MacTeX uses, so other
   TeX apps find it at `/Library/TeX/texbin`.
 - `/etc/paths.d/TeX` and `/etc/manpaths.d/TeX` are added if missing, so Terminal finds TeX.
@@ -73,8 +74,18 @@ complete, and becomes the default again if you remove TeXsuite's.
 macOS asks for an administrator's password to make the folder and the links. Nothing that
 is downloaded runs as an administrator.
 
-To remove TeX, open TeXsuite and choose **More ▸ Remove TeX**. To remove an app, drag it to
-the Trash.
+## Uninstalling
+
+Open TeXsuite, click **Uninstall…** and tick what should go: TeX, any of the three apps, or
+all of it. It's also in the **TeXsuite** menu. Removing TeX needs an administrator's password.
+
+- Everything goes to the Trash. Empty the Trash to free the space.
+- The links in `/Library/TeX` and `/etc` go too, and a TeX you had before, such as MacTeX, is
+  the default again.
+- Your documents, the apps' settings and libraries, and any files of yours in
+  `/usr/local/texsuite/texmf-local` stay.
+- If you cancel the password prompt, nothing is removed.
+- When everything is gone, TeXsuite offers to move itself to the Trash.
 
 ## How downloads are checked
 

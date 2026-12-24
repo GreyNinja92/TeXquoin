@@ -122,19 +122,19 @@ private func sh(_ script: String) async throws -> Int32 { try await Command.run(
     }
 }
 
-@Suite struct LayoutTests {
-    /// Puts a pretend TeX where TeXsuite installs its own.
-    private func fakeTeX(_ bin: URL) throws {
-        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
-        for name in ["pdflatex", "tlmgr"] {
-            try Data("#!/bin/sh\n".utf8).write(to: bin.appendingPathComponent(name))
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appendingPathComponent(name).path)
-        }
-        let root = bin.deletingLastPathComponent().deletingLastPathComponent()
-        let year = root.lastPathComponent
-        try Data("TeX Live (https://tug.org/texlive) version \(year)\n".utf8).write(to: root.appendingPathComponent("release-texlive.txt"))
+/// Puts a pretend TeX where TeXsuite installs its own.
+private func fakeTeX(_ bin: URL) throws {
+    try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+    for name in ["pdflatex", "tlmgr"] {
+        try Data("#!/bin/sh\n".utf8).write(to: bin.appendingPathComponent(name))
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.appendingPathComponent(name).path)
     }
+    let root = bin.deletingLastPathComponent().deletingLastPathComponent()
+    let year = root.lastPathComponent
+    try Data("TeX Live (https://tug.org/texlive) version \(year)\n".utf8).write(to: root.appendingPathComponent("release-texlive.txt"))
+}
 
+@Suite struct LayoutTests {
     @Test func newMac() async throws {
         try await inFolder { root in
             let layout = Layout(root: root)
@@ -217,6 +217,127 @@ private func sh(_ script: String) async throws -> Int32 { try await Command.run(
             let status = try await sh(layout.prepareScript())
             #expect(status == 0 && FileManager.default.fileExists(atPath: layout.base.path))
         }
+    }
+}
+
+@Suite struct UninstallerTests {
+    private struct Refused: Error {}
+    private let run: @Sendable (String) async throws -> Void = { script in
+        let status = try await sh(script)
+        #expect(status == 0)
+    }
+
+    /// Every path under the folder, except what went to the trial's Trash.
+    private func paths(_ root: URL) -> Set<String> {
+        Set((FileManager.default.enumerator(atPath: root.path)!.allObjects as! [String]).filter { !$0.hasPrefix("Trash") })
+    }
+
+    private func install(_ years: [Int], _ layout: Layout) async throws {
+        try await run(layout.prepareScript())
+        for year in years {
+            try fakeTeX(layout.bin(year))
+            try await run(layout.activateScript(year: year))
+        }
+        try FileManager.default.createDirectory(at: layout.local.appendingPathComponent("tex/latex/local"), withIntermediateDirectories: true)
+        try Data().write(to: layout.local.appendingPathComponent("ls-R"))
+        try Receipt(year: years.last!, plan: TeXPlan(size: .small), installed: Date()).write(layout)
+    }
+
+    @Test func leavesNothingBehind() async throws {
+        try await inFolder { root in
+            let layout = Layout(root: root), uninstaller = Uninstaller(layout: layout)
+            try FileManager.default.createDirectory(at: root.appendingPathComponent("usr/local"), withIntermediateDirectories: true)
+            #expect(uninstaller.years.isEmpty)
+            // An older year is taken away with the newest.
+            try await install([2026, 2027], layout)
+            #expect(uninstaller.years == [2026, 2027] && !uninstaller.hasOwnFiles && uninstaller.successor == nil)
+            try await uninstaller.removeTeX(asAdministrator: run)
+            #expect(paths(root) == ["usr", "usr/local", "Library", "etc", "etc/paths.d", "etc/manpaths.d"])
+            let trashed = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Trash/TeX from TeXsuite").path)
+            #expect(Set(trashed) == ["2026", "2027", "receipt.json", "texmf-local"])
+            #expect(uninstaller.years.isEmpty)
+        }
+    }
+
+    @Test func keepsPeoplesOwnFiles() async throws {
+        try await inFolder { root in
+            let layout = Layout(root: root), uninstaller = Uninstaller(layout: layout)
+            try await install([2026], layout)
+            let style = layout.local.appendingPathComponent("tex/latex/local/mine.sty")
+            try Data("mine".utf8).write(to: style)
+            #expect(uninstaller.hasOwnFiles)
+            try await uninstaller.removeTeX(asAdministrator: run)
+            #expect(try String(contentsOf: style, encoding: .utf8) == "mine")
+            #expect(try FileManager.default.contentsOfDirectory(atPath: layout.base.path) == ["texmf-local"])
+            #expect(uninstaller.years.isEmpty)
+        }
+    }
+
+    @Test func refusedPermissionChangesNothing() async throws {
+        try await inFolder { root in
+            let layout = Layout(root: root), uninstaller = Uninstaller(layout: layout)
+            try await install([2026], layout)
+            let before = paths(root)
+            await #expect(throws: Refused.self) { try await uninstaller.removeTeX { _ in throw Refused() } }
+            #expect(paths(root) == before)
+            #expect(Receipt.read(layout)?.year == 2026 && ExistingTeX.find(layout)?.isTeXsuite == true)
+            #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("Trash").path))
+        }
+    }
+
+    /// Another TeX is the default again, and none of its files or links are touched.
+    @Test func goesBackToMacTeX() async throws {
+        try await inFolder { root in
+            let layout = Layout(root: root), uninstaller = Uninstaller(layout: layout)
+            try fakeTeX(root.appendingPathComponent("usr/local/texlive/2025/bin/universal-darwin"))
+            func link(_ at: String, _ to: String) throws {
+                let url = root.appendingPathComponent(at)
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try FileManager.default.createSymbolicLink(atPath: url.path, withDestinationPath: to)
+            }
+            try link("Library/TeX/Distributions/TeXLive-2025.texdist/Contents/Programs/texbin", "../../../../../../usr/local/texlive/2025/bin/universal-darwin")
+            try link("Library/TeX/Distributions/.DefaultTeX/Contents", "../TeXLive-2025.texdist/Contents")
+            try link("Library/TeX/Distributions/Programs/texbin", "../.DefaultTeX/Contents/Programs/texbin")
+            try link("Library/TeX/texbin", "Distributions/Programs/texbin")
+            try await install([2026], layout)
+            #expect(ExistingTeX.find(layout)?.year == 2026)
+            #expect(uninstaller.successor?.year == 2025)
+            try await uninstaller.removeTeX(asAdministrator: run)
+            #expect(ExistingTeX.find(layout)?.year == 2025 && uninstaller.years.isEmpty)
+            #expect(!paths(root).contains { $0.contains("TeXsuite") || $0.contains("texsuite") })
+        }
+    }
+
+    /// Someone deleted the folder by hand: the links it left still go.
+    @Test func clearsLinksToAMissingTeX() async throws {
+        try await inFolder { root in
+            let layout = Layout(root: root), uninstaller = Uninstaller(layout: layout)
+            try await install([2026], layout)
+            try FileManager.default.removeItem(at: layout.base)
+            #expect(uninstaller.years == [2026])
+            try await uninstaller.removeTeX(asAdministrator: run)
+            #expect(uninstaller.years.isEmpty && !paths(root).contains("Library/TeX"))
+        }
+    }
+
+    @Test func removesOnlyItsOwnApps() throws {
+        let folder = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("texsuite-test-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let applications = folder.appendingPathComponent("Applications")
+        func app(_ name: String, _ id: String) throws {
+            let contents = applications.appendingPathComponent("\(name).app/Contents")
+            try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
+            try (["CFBundleIdentifier": id, "CFBundleShortVersionString": "9.0"] as NSDictionary).write(to: contents.appendingPathComponent("Info.plist"))
+        }
+        try app("Ours", "dev.ours"); try app("Same", "com.other")
+        let entries = [("Ours", "dev.ours"), ("Same", "dev.same"), ("Gone", "dev.gone")].map {
+            PayloadApp(name: $0.0, bundleID: $0.1, version: "1.0", archive: "", sha256: "", summary: "", source: "", licence: "")
+        }
+        try JSONEncoder().encode(entries).write(to: folder.appendingPathComponent("payload.json"))
+        let payload = try Payload(folder: folder)
+        for entry in entries { try Uninstaller(layout: Layout(root: folder)).remove(entry, of: payload, from: applications) }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: applications.path) == ["Same.app"])
+        #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent("Trash/Ours.app").path))
     }
 }
 

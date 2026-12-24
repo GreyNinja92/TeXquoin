@@ -11,6 +11,8 @@ struct ContentView: View {
             case .working: WorkingView(model: model)
             case .finished: FinishedView(model: model)
             case .managing: ManageView(model: model)
+            case .uninstalling: UninstallView(model: model)
+            case .removed: RemovedView(model: model)
             case .failed(let why): FailedView(model: model, why: why)
             }
         }
@@ -115,7 +117,11 @@ private struct ChooseView: View {
                 }
                 .font(.callout)
                 Spacer()
-                if model.receipt != nil { Button("Cancel") { model.leave() }.buttonStyle(.glass).controlSize(.extraLarge).keyboardShortcut(.cancelAction) }
+                if model.receipt != nil {
+                    Button("Cancel") { model.leave() }.buttonStyle(.glass).controlSize(.extraLarge).keyboardShortcut(.cancelAction)
+                } else if model.canUninstall {
+                    Button("Uninstall…") { model.chooseWhatToRemove() }.buttonStyle(.glass).controlSize(.extraLarge)
+                }
                 Button("Install") { model.start() }
                     .buttonStyle(.glassProminent).controlSize(.extraLarge).keyboardShortcut(.defaultAction).disabled(!model.canStart)
             }
@@ -176,9 +182,17 @@ private struct WorkingView: View {
     var body: some View {
         VStack(spacing: 26) {
             Spacer()
-            Header(title: model.work.isUpdate ? "Updating TeX" : "Setting Up", subtitle: "You can keep using your Mac. This window can stay in the background.")
+            switch model.work.kind {
+            case .setUp: Header(title: "Setting Up", subtitle: "You can keep using your Mac. This window can stay in the background.")
+            case .update: Header(title: "Updating TeX", subtitle: "You can keep using your Mac. This window can stay in the background.")
+            case .removal: Header(title: "Uninstalling", subtitle: "This only takes a moment.")
+            }
             VStack(spacing: 10) {
-                ProgressView(value: model.work.fraction).progressViewStyle(.linear)
+                if model.work.kind == .removal {
+                    ProgressView().progressViewStyle(.linear)
+                } else {
+                    ProgressView(value: model.work.fraction).progressViewStyle(.linear)
+                }
                 HStack {
                     Text(model.work.step).contentTransition(.opacity)
                     if !model.work.package.isEmpty { Text(model.work.package).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle) }
@@ -192,12 +206,12 @@ private struct WorkingView: View {
             .frame(width: 520)
             .accessibilityElement(children: .combine)
             Spacer()
-            HStack {
+            if model.work.kind != .removal { HStack {
                 Button("Show Log") { model.showsLog = true }.buttonStyle(.glass)
                 Spacer()
                 Button("Stop") { Task { await model.stop() } }.buttonStyle(.glass).keyboardShortcut(.cancelAction)
             }
-            .controlSize(.large)
+            .controlSize(.large) }
         }
         .padding(.horizontal, 32)
         .padding(.bottom, 26)
@@ -240,7 +254,7 @@ private struct FinishedView: View {
             }
             Spacer()
             HStack {
-                Text("Open TeXsuite again to update or remove TeX.").font(.callout).foregroundStyle(.secondary)
+                Text("Open TeXsuite again to update TeX or uninstall.").font(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button("Done") { NSApp.terminate(nil) }.buttonStyle(.glassProminent).controlSize(.extraLarge).keyboardShortcut(.defaultAction)
             }
@@ -259,7 +273,6 @@ private struct FinishedView: View {
 
 private struct ManageView: View {
     @Bindable var model: SetupModel
-    @State private var confirmsRemoval = false
 
     var body: some View {
         VStack(spacing: 20) {
@@ -280,8 +293,6 @@ private struct ManageView: View {
                         Menu("More") {
                             Button("Install a Different Set…") { model.phase = .choosing }
                             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([model.layout.texRoot(receipt.year)]) }
-                            Divider()
-                            Button("Remove TeX…", role: .destructive) { confirmsRemoval = true }
                         }
                         .menuStyle(.button).buttonStyle(.glass).fixedSize()
                         Button("Update Packages") { model.update() }.buttonStyle(.glassProminent)
@@ -303,14 +314,10 @@ private struct ManageView: View {
                 .glassEffect(.regular, in: .rect(cornerRadius: 22))
             }
             Spacer(minLength: 0)
+            Button("Uninstall…") { model.chooseWhatToRemove() }.buttonStyle(.glass).controlSize(.large).frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, 32)
         .padding(.bottom, 26)
-        .confirmationDialog("Remove TeX Live from this Mac?", isPresented: $confirmsRemoval) {
-            Button("Move to Trash", role: .destructive) { model.removeTeX() }
-        } message: {
-            Text("TeXsuite’s TeX goes to the Trash. The apps stay, but can’t typeset without another TeX. Your documents and anything in texmf-local aren’t touched.")
-        }
     }
 
     private func row(_ app: PayloadApp) -> some View {
@@ -335,6 +342,126 @@ private struct ManageView: View {
     }
 }
 
+// MARK: Uninstalling
+
+private struct UninstallView: View {
+    @Bindable var model: SetupModel
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Header(title: "Uninstall", subtitle: "Choose what to move to the Trash.").padding(.top, 8)
+            VStack(spacing: 0) {
+                if !model.years.isEmpty {
+                    row(isOn: $model.removesTeX, title: "TeX Live \(model.years.map(String.init).joined(separator: " and "))", detail: consequence) {
+                        Image(systemName: "function").font(.system(size: 20, weight: .medium)).foregroundStyle(.white)
+                            .frame(width: 34, height: 34).background(.indigo.gradient, in: .rect(cornerRadius: 8)).padding(3)
+                    }
+                    if !model.removableApps.isEmpty { Divider().padding(.leading, 104) }
+                }
+                ForEach(model.removableApps) { app in
+                    row(isOn: Binding { model.removedApps.contains(app.id) } set: { if $0 { model.removedApps.insert(app.id) } else { model.removedApps.remove(app.id) } },
+                        title: app.name, detail: app.summary) { AppIcon(app: app, size: 40) }
+                    if app.id != model.removableApps.last?.id { Divider().padding(.leading, 104) }
+                }
+            }
+            .padding(.vertical, 4)
+            .glassEffect(.regular, in: .rect(cornerRadius: 22))
+            Spacer(minLength: 0)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Your documents and the apps’ settings and libraries stay.")
+                    Text(note).foregroundStyle(.secondary)
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                Button("Cancel") { model.leave() }.buttonStyle(.glass).keyboardShortcut(.cancelAction)
+                Button("Uninstall", role: .destructive) { model.uninstall() }.buttonStyle(.glassProminent).tint(.red)
+                    .disabled(!model.removesTeX && model.removedApps.isEmpty)
+            }
+            .controlSize(.extraLarge)
+        }
+        .padding(.horizontal, 32)
+        .padding(.bottom, 26)
+    }
+
+    private var consequence: String {
+        if let next = model.successor { return "\(next.title) is used instead" }
+        return "Apps can’t typeset without another TeX"
+    }
+
+    private var note: String {
+        guard model.removesTeX else { return "You can install everything again later." }
+        return model.keepsOwnFiles ? "So do your files in texmf-local. macOS asks for your password." : "macOS asks for your password once."
+    }
+
+    private func row(isOn: Binding<Bool>, title: String, detail: String, @ViewBuilder icon: () -> some View) -> some View {
+        Toggle(isOn: isOn) {
+            HStack(spacing: 12) {
+                icon().accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: title).fontWeight(.semibold)
+                    Text(detail).font(.callout).foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+        }
+        .toggleStyle(TickStyle())
+        .padding(.horizontal, 18)
+        .padding(.vertical, 9)
+    }
+}
+
+/// A row that ticks like the cards on the first screen.
+private struct TickStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: {
+            HStack(spacing: 14) {
+                Image(systemName: configuration.isOn ? "checkmark.circle.fill" : "circle").font(.system(size: 18))
+                    .foregroundStyle(configuration.isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary)).accessibilityHidden(true)
+                configuration.label
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
+    }
+}
+
+private struct RemovedView: View {
+    @Bindable var model: SetupModel
+    private var isAllGone: Bool { model.years.isEmpty && model.removableApps.isEmpty }
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Spacer()
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 52)).foregroundStyle(.green).accessibilityHidden(true)
+            Text(isAllGone ? "Everything’s Removed" : "Removed").font(.system(size: 26, weight: .semibold))
+            Text(message).multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 440)
+            Spacer()
+            HStack(spacing: 12) {
+                Spacer()
+                if isAllGone {
+                    if model.canRemoveItself { Button("Move TeXsuite to the Trash") { model.removeItself() }.buttonStyle(.glass) }
+                    Button("Quit") { NSApp.terminate(nil) }.buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
+                } else {
+                    Button("Done") { model.leave() }.buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
+                }
+            }
+            .controlSize(.extraLarge)
+        }
+        .padding(.horizontal, 32)
+        .padding(.bottom, 26)
+    }
+
+    private var message: String {
+        var parts = ["It’s in the Trash. Empty the Trash to free the space."]
+        if model.years.isEmpty, model.keepsOwnFiles { parts.append("Your own files are still in \(model.layout.local.path).") }
+        if isAllGone, !model.canRemoveItself { parts.append("To remove TeXsuite too, drag it to the Trash.") }
+        return parts.joined(separator: " ")
+    }
+}
+
 // MARK: Failure and log
 
 private struct FailedView: View {
@@ -345,7 +472,7 @@ private struct FailedView: View {
         VStack(spacing: 18) {
             Spacer()
             Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 48)).foregroundStyle(.orange).accessibilityHidden(true)
-            Text("Set-up didn’t finish").font(.system(size: 26, weight: .semibold))
+            Text(model.work.kind == .removal ? "Uninstalling didn’t finish" : "Set-up didn’t finish").font(.system(size: 26, weight: .semibold))
             Text(why).multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 460).textSelection(.enabled)
             Spacer()
             HStack {

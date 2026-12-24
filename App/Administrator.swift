@@ -6,10 +6,12 @@ enum Administrator {
     enum Failure: Error, LocalizedError {
         case declined
         case failed(String)
+        case open(String)
         var errorDescription: String? {
             switch self {
-            case .declined: "TeXsuite needs an administrator’s permission to set up TeX. Nothing was changed."
-            case .failed(let why): "macOS’s TeX folder couldn’t be set up. \(why)"
+            case .declined: "TeXsuite needs an administrator’s permission to change macOS’s TeX folder. TeX wasn’t changed."
+            case .open(let app): "\(app) is open. Quit it, then try again."
+            case .failed(let why): "macOS’s TeX folder couldn’t be changed. \(why)"
             }
         }
     }
