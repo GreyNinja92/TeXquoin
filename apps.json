@@ -5,7 +5,7 @@
     "repository": "GreyNinja92/TeXgalley",
     "tag": "v0.2.0",
     "asset": "TeXgalley-0.2.0.zip",
-    "sha256": null,
+    "sha256": "3ad6005a76c7491420240c706bb472a435d46a66dbc4cd9f60319fc8f0b421ea",
     "summary": "Write LaTeX and see it typeset",
     "licence": "BSD 3-Clause"
   },
@@ -15,7 +15,7 @@
     "repository": "GreyNinja92/TeXibid",
     "tag": "v0.4.0",
     "asset": "TeXibid-0.4.0.zip",
-    "sha256": null,
+    "sha256": "e58f1eb9e2507719dc62823bf1020c521ab9cbaa48a5e1ffb4b65230e23cd29c",
     "summary": "Keep your references in order",
     "licence": "BSD 3-Clause"
   },
@@ -25,7 +25,7 @@
     "repository": "GreyNinja92/TeXsurd",
     "tag": "v0.2.0",
     "asset": "TeXsurd.zip",
-    "sha256": null,
+    "sha256": "058c5ffeb6f25b02bfc22905fc3220119c4411819529ec840aa83240b03c2693",
     "summary": "Typeset one equation for any app",
     "licence": "CeCILL v2"
   }
