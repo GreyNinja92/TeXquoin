@@ -6,7 +6,7 @@ set -euo pipefail
 
 VERSION=${1:?usage: release-notes.sh <version> [zip]}
 ZIP=${2:-}
-REPO=https://github.com/GreyNinja92/TeXsuite
+REPO=https://github.com/GreyNinja92/TeXquoin
 cd "$(dirname "$0")/.."
 
 # GitHub shows every newline in release notes as a line break, so the changelog's
@@ -35,12 +35,12 @@ cat <<EOF
 
 Requires macOS 27 on a Mac with Apple silicon, and an internet connection to download TeX.
 
-1. Download \`TeXsuite-$VERSION.zip\`, unzip it, and open TeXsuite.
+1. Download \`TeXquoin-$VERSION.zip\`, unzip it, and open TeXquoin.
 2. This build isn't notarized by Apple, so macOS blocks it the first time. Go to **System Settings ▸ Privacy & Security** and click **Open Anyway**.
 3. Choose your apps and a size of TeX, and click **Install**.
 EOF
 
 if [ -n "$ZIP" ]; then
-  printf '\nSHA-256 of `TeXsuite-%s.zip`: `%s`\n' "$VERSION" "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)"
+  printf '\nSHA-256 of `TeXquoin-%s.zip`: `%s`\n' "$VERSION" "$(shasum -a 256 "$ZIP" | cut -d' ' -f1)"
 fi
 printf '\nFull list of changes: [CHANGELOG.md](%s/blob/v%s/CHANGELOG.md)\n' "$REPO" "$VERSION"

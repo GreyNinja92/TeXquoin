@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "TeXsuiteCore",
+    name: "TeXquoinCore",
     platforms: [.macOS("27.0")],
-    products: [.library(name: "TeXsuiteCore", targets: ["TeXsuiteCore"])],
+    products: [.library(name: "TeXquoinCore", targets: ["TeXquoinCore"])],
     targets: [
-        .target(name: "TeXsuiteCore", path: "Sources/TeXsuiteCore", resources: [.copy("Resources/texlive.asc")]),
-        .executableTarget(name: "texsuite-tool", dependencies: ["TeXsuiteCore"], path: "Sources/texsuite-tool"),
-        .testTarget(name: "TeXsuiteCoreTests", dependencies: ["TeXsuiteCore"], path: "Tests/TeXsuiteCoreTests", resources: [.copy("Fixtures")]),
+        .target(name: "TeXquoinCore", path: "Sources/TeXquoinCore", resources: [.copy("Resources/texlive.asc")]),
+        .executableTarget(name: "texquoin-tool", dependencies: ["TeXquoinCore"], path: "Sources/texquoin-tool"),
+        .testTarget(name: "TeXquoinCoreTests", dependencies: ["TeXquoinCore"], path: "Tests/TeXquoinCoreTests", resources: [.copy("Fixtures")]),
     ]
 )

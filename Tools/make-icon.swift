@@ -1,4 +1,4 @@
-// Renders the TeXsuite app icon at every macOS size into an asset catalog.
+// Renders the TeXquoin app icon at every macOS size into an asset catalog.
 // Usage: swift Tools/make-icon.swift App/Assets.xcassets/AppIcon.appiconset
 //
 // Three cards in the colours of the three apps, on a dark tile, the front one carrying the TeX logo.
@@ -63,7 +63,7 @@ func render(px: Int) -> Data {
             .draw(fromCenter: NSPoint(x: 330, y: 880), radius: 0, toCenter: NSPoint(x: 330, y: 880), radius: 600, options: [])
     }
 
-    // Back to front: TeXset's cream, BibStudio's amber, TeXfolio's blue.
+    // Back to front: TeXsurd's cream, TeXibid's amber, TeXgalley's blue.
     let cards: [(y: CGFloat, width: CGFloat, colors: [NSColor])] = [
         (512, 430, [color(0xFFF6E6), color(0xEBDCBF)]),
         (424, 510, [color(0xFFD27A), color(0xE79A22)]),

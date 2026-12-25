@@ -1,6 +1,6 @@
 import Foundation
 
-/// Takes away what TeXsuite installed. Everything goes to the Trash, and whatever people made or
+/// Takes away what TeXquoin installed. Everything goes to the Trash, and whatever people made or
 /// added themselves stays.
 public struct Uninstaller: Sendable {
     public var layout: Layout
@@ -10,20 +10,20 @@ public struct Uninstaller: Sendable {
         case app(String), tex(String)
         public var errorDescription: String? {
             switch self {
-            case .app(let name): "macOS didn’t let TeXsuite move \(name) to the Trash. Drag it there from your Applications folder."
+            case .app(let name): "macOS didn’t let TeXquoin move \(name) to the Trash. Drag it there from your Applications folder."
             case .tex(let path): "TeX couldn’t be moved to the Trash. It’s now in \(path)."
             }
         }
     }
 
-    /// Every TeX of TeXsuite's here, finished or not, and any that is still registered.
+    /// Every TeX of TeXquoin's here, finished or not, and any that is still registered.
     public var years: [Int] {
         func names(_ folder: URL) -> [String] {
             isFolder(folder) ? (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] : []
         }
         func year(_ name: Substring) -> Int? { name.count == 4 ? Int(name).flatMap { (2000..<2100).contains($0) ? $0 : nil } : nil }
         let installed = names(layout.base).compactMap { year($0[...]) }
-        let registered = names(layout.distributions).compactMap { $0.wholeMatch(of: /TeXsuite-(\d{4})\.texdist/).flatMap { year($0.1) } }
+        let registered = names(layout.distributions).compactMap { $0.wholeMatch(of: /TeXquoin-(\d{4})\.texdist/).flatMap { year($0.1) } }
         return Set(installed + registered).sorted()
     }
 
@@ -40,10 +40,10 @@ public struct Uninstaller: Sendable {
         return unreadable || all == nil
     }
 
-    /// The TeX that takes over once TeXsuite's is gone.
+    /// The TeX that takes over once TeXquoin's is gone.
     public var successor: ExistingTeX? {
-        if let now = ExistingTeX.find(layout), !now.isTeXsuite { return now }
-        return ExistingTeX.find(layout, texbin: layout.defaultTeX.deletingLastPathComponent().appendingPathComponent("BeforeTeXsuite/Programs/texbin"))
+        if let now = ExistingTeX.find(layout), !now.isTeXquoin { return now }
+        return ExistingTeX.find(layout, texbin: layout.defaultTeX.deletingLastPathComponent().appendingPathComponent("BeforeTeXquoin/Programs/texbin"))
     }
 
     /// Moves TeX aside, lets an administrator take away its links, then puts it in the Trash. If
@@ -59,7 +59,7 @@ public struct Uninstaller: Sendable {
 
         // On the same volume, so moving there and back is only a rename.
         let work = try fm.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: layout.base, create: true)
-        let aside = work.appendingPathComponent("TeX from TeXsuite")
+        let aside = work.appendingPathComponent("TeX from TeXquoin")
         var moved: [URL] = []
         do {
             try fm.createDirectory(at: aside, withIntermediateDirectories: false)

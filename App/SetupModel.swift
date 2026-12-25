@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import TeXsuiteCore
+import TeXquoinCore
 
 /// What the window shows and does.
 @Observable
@@ -47,7 +47,7 @@ final class SetupModel {
     private(set) var states: [String: Payload.State] = [:]
     private(set) var existing: ExistingTeX?
     private(set) var receipt: Receipt?
-    /// The years of TeXsuite's TeX on this Mac, and what stays or takes over without it.
+    /// The years of TeXquoin's TeX on this Mac, and what stays or takes over without it.
     private(set) var years: [Int] = []
     private(set) var keepsOwnFiles = false
     private(set) var successor: ExistingTeX?
@@ -65,7 +65,7 @@ final class SetupModel {
 
     init() {
         #if DEBUG
-        // Try everything in an ordinary folder: TeXsuite --root /tmp/try
+        // Try everything in an ordinary folder: TeXquoin --root /tmp/try
         if let i = CommandLine.arguments.firstIndex(of: "--root"), i + 1 < CommandLine.arguments.count {
             layout = Layout(root: URL(fileURLWithPath: CommandLine.arguments[i + 1]))
         }
@@ -80,7 +80,7 @@ final class SetupModel {
     private func suggest() {
         chosenApps = Set(apps.filter { needsInstall($0) }.map(\.id))
         choice = .install(.everyday)
-        if let existing, !existing.isTeXsuite, let year = existing.year, year >= Calendar.current.component(.year, from: Date()) - 1 { choice = .keep }
+        if let existing, !existing.isTeXquoin, let year = existing.year, year >= Calendar.current.component(.year, from: Date()) - 1 { choice = .keep }
     }
 
     func refresh() {
@@ -176,10 +176,10 @@ final class SetupModel {
 
         // With no other TeX to displace, everything macOS must allow is done at once, up front.
         // Otherwise the TeX in use stays the default until the new one is complete.
-        let displaces = existing.map { !$0.isTeXsuite } ?? false
+        let displaces = existing.map { !$0.isTeXquoin } ?? false
         work.step = "Waiting for your permission"
         try await Administrator.run(layout.prepareScript() + (displaces ? "" : layout.activateScript(year: fetched.year)),
-                                    reason: "TeXsuite wants to make a folder for TeX in /usr/local.", layout: layout)
+                                    reason: "TeXquoin wants to make a folder for TeX in /usr/local.", layout: layout)
         let new = try await installer.install(plan, from: fetched, event: events)
         if displaces {
             work.step = "Waiting for your permission"
@@ -187,7 +187,7 @@ final class SetupModel {
             work.remaining = nil
             NSApp.requestUserAttention(.informationalRequest)
             try await Administrator.run(layout.activateScript(year: new.year),
-                                        reason: "TeXsuite wants to make TeX Live \(new.year) the default TeX on this Mac.", layout: layout)
+                                        reason: "TeXquoin wants to make TeX Live \(new.year) the default TeX on this Mac.", layout: layout)
         }
     }
 
@@ -260,7 +260,7 @@ final class SetupModel {
             if removesTeX {
                 work.step = "Waiting for your permission"
                 try await uninstaller.removeTeX { script in
-                    try await Administrator.run(script, reason: "TeXsuite wants to remove its TeX.", layout: layout)
+                    try await Administrator.run(script, reason: "TeXquoin wants to remove its TeX.", layout: layout)
                 }
             }
             if let payload {
@@ -275,7 +275,7 @@ final class SetupModel {
         }
     }
 
-    /// TeXsuite itself, if it can be moved. macOS runs an app straight from a download out of a
+    /// TeXquoin itself, if it can be moved. macOS runs an app straight from a download out of a
     /// hidden read-only copy, which can't.
     private var ownBundle: URL? {
         #if DEBUG

@@ -8,8 +8,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteURL),
-  title: { default: "TeXsuite", template: "%s | TeXsuite" },
-  applicationName: "TeXsuite",
+  title: { default: "TeXquoin", template: "%s | TeXquoin" },
+  applicationName: "TeXquoin",
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
 };
 export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#000000" }] };

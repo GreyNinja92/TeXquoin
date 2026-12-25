@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Security
 
-/// One of the apps that come with TeXsuite, as listed in `payload.json`.
+/// One of the apps that come with TeXquoin, as listed in `payload.json`.
 public struct PayloadApp: Codable, Equatable, Sendable, Identifiable {
     public var name: String
     public var bundleID: String
@@ -34,7 +34,7 @@ public struct Payload: Sendable {
         case damaged(String), otherApp(String), copy(String, String)
         public var errorDescription: String? {
             switch self {
-            case .damaged(let n): "The copy of \(n) inside TeXsuite is damaged. Download TeXsuite again."
+            case .damaged(let n): "The copy of \(n) inside TeXquoin is damaged. Download TeXquoin again."
             case .otherApp(let n): "Applications already has a different app called \(n). Rename or move it, then try again."
             case .copy(let n, let why): "\(n) couldn’t be copied to Applications. \(why)"
             }
@@ -70,7 +70,7 @@ public struct Payload: Sendable {
             let status = try await Command.run("/usr/bin/ditto", ["-x", "-k", archive.path, work.path]).status
             let unpacked = work.appendingPathComponent("\(app.name).app")
             guard status == 0, Self.isIntact(unpacked, bundleID: app.bundleID) else { throw Failure.damaged(app.name) }
-            // The person has allowed TeXsuite, and this is the copy sealed inside it, so macOS
+            // The person has allowed TeXquoin, and this is the copy sealed inside it, so macOS
             // needn't ask about each app again.
             _ = try await Command.run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", unpacked.path])
             let target = applications.appendingPathComponent("\(app.name).app")

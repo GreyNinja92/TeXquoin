@@ -1,7 +1,16 @@
 # Changelog
 
-## 0.2.0
+## 0.3.0
 
+TeXsuite is now called **TeXquoin**, and its apps have new names too: TeXfolio is
+**TeXgalley**, BibStudio is **TeXibid** and TeXset is **TeXsurd**. (0.2.0 was
+never released.)
+
+- The apps bring your settings, templates, history and libraries over the first
+  time you open them.
+- TeX now goes in `/usr/local/texquoin`. TeXquoin doesn't take over what TeXsuite
+  installed: move your own files out of `/usr/local/texsuite/texmf-local`, choose
+  **More ▸ Remove TeX** in TeXsuite, and drag the old apps to the Trash.
 - **Uninstall:** remove TeX, any of the three apps, or everything, from one
   screen. It all goes to the Trash, the links and empty folders go too, and
   documents, settings, libraries and files in `texmf-local` stay. This replaces

@@ -1,5 +1,5 @@
 {
-  "name": "texsuite-website",
+  "name": "texquoin-website",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3417",

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { sizes } from "@/lib/site";
 
-/** The choice TeXsuite offers at set-up, with what each size costs and contains. */
+/** The choice TeXquoin offers at set-up, with what each size costs and contains. */
 export function Picker() {
   const [chosen, choose] = useState("everyday");
   const size = sizes.find((s) => s.id === chosen)!;

@@ -1,5 +1,5 @@
 import SwiftUI
-import TeXsuiteCore
+import TeXquoinCore
 
 struct ContentView: View {
     @Bindable var model: SetupModel
@@ -87,7 +87,7 @@ private struct ChooseView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Header(title: "Welcome to TeXsuite", subtitle: "TeX for your Mac, and three apps to use it with.")
+            Header(title: "Welcome to TeXquoin", subtitle: "TeX for your Mac, and three apps to use it with.")
                 .padding(.top, 8)
             VStack(spacing: 8) {
                 SectionTitle("Apps")
@@ -96,7 +96,7 @@ private struct ChooseView: View {
             VStack(spacing: 8) {
                 SectionTitle("TeX")
                 HStack(spacing: 12) {
-                    if let existing = model.existing, !existing.isTeXsuite {
+                    if let existing = model.existing, !existing.isTeXquoin {
                         texCard(.keep, title: "Keep Yours", detail: "\(existing.title) stays as it is", size: nil)
                     }
                     texCard(.install(.small), title: "Small", detail: "The essentials. Add packages as you need them", size: .small)
@@ -109,7 +109,7 @@ private struct ChooseView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(model.summary)
-                    if case .install = model.choice, let existing = model.existing, !existing.isTeXsuite {
+                    if case .install = model.choice, let existing = model.existing, !existing.isTeXquoin {
                         Text("\(existing.title) stays installed. macOS asks for your password now, and again to switch.").foregroundStyle(.secondary)
                     } else if case .install = model.choice {
                         Text("macOS asks for your password once.").foregroundStyle(.secondary)
@@ -254,7 +254,7 @@ private struct FinishedView: View {
             }
             Spacer()
             HStack {
-                Text("Open TeXsuite again to update TeX or uninstall.").font(.callout).foregroundStyle(.secondary)
+                Text("Open TeXquoin again to update TeX or uninstall.").font(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button("Done") { NSApp.terminate(nil) }.buttonStyle(.glassProminent).controlSize(.extraLarge).keyboardShortcut(.defaultAction)
             }
@@ -276,7 +276,7 @@ private struct ManageView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Header(title: "TeXsuite", subtitle: "Everything you need is installed.").padding(.top, 8)
+            Header(title: "TeXquoin", subtitle: "Everything you need is installed.").padding(.top, 8)
             if let receipt = model.receipt {
                 VStack(spacing: 8) {
                     SectionTitle("TeX")
@@ -285,7 +285,7 @@ private struct ManageView: View {
                             Text(verbatim: "TeX Live \(receipt.year)").fontWeight(.semibold)
                             Text("\(receipt.plan.size.title) set. \(receipt.updated.map { "Updated \($0.formatted(.relative(presentation: .named)))" } ?? "Installed \(receipt.installed.formatted(.relative(presentation: .named)))").")
                                 .font(.callout).foregroundStyle(.secondary)
-                            if let existing = model.existing, !existing.isTeXsuite {
+                            if let existing = model.existing, !existing.isTeXquoin {
                                 Text("Your apps are using \(existing.title) instead.").font(.callout).foregroundStyle(.orange)
                             }
                         }
@@ -442,7 +442,7 @@ private struct RemovedView: View {
             HStack(spacing: 12) {
                 Spacer()
                 if isAllGone {
-                    if model.canRemoveItself { Button("Move TeXsuite to the Trash") { model.removeItself() }.buttonStyle(.glass) }
+                    if model.canRemoveItself { Button("Move TeXquoin to the Trash") { model.removeItself() }.buttonStyle(.glass) }
                     Button("Quit") { NSApp.terminate(nil) }.buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
                 } else {
                     Button("Done") { model.leave() }.buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
@@ -457,7 +457,7 @@ private struct RemovedView: View {
     private var message: String {
         var parts = ["It’s in the Trash. Empty the Trash to free the space."]
         if model.years.isEmpty, model.keepsOwnFiles { parts.append("Your own files are still in \(model.layout.local.path).") }
-        if isAllGone, !model.canRemoveItself { parts.append("To remove TeXsuite too, drag it to the Trash.") }
+        if isAllGone, !model.canRemoveItself { parts.append("To remove TeXquoin too, drag it to the Trash.") }
         return parts.joined(separator: " ")
     }
 }

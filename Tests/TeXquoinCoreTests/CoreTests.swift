@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import TeXsuiteCore
+@testable import TeXquoinCore
 
 private func fixture(_ name: String) throws -> Data {
     try Data(contentsOf: #require(Bundle.module.url(forResource: "Fixtures/" + name, withExtension: nil)))
@@ -9,7 +9,7 @@ private func fixture(_ name: String) throws -> Data {
 
 /// A folder of its own for each test, taken away afterwards.
 private func inFolder<T>(_ body: (URL) async throws -> T) async throws -> T {
-    let url = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("texsuite-test-\(UUID().uuidString)")
+    let url = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("texquoin-test-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: url) }
     return try await body(url)
@@ -78,7 +78,7 @@ private func sh(_ script: String) async throws -> Int32 { try await Command.run(
     @Test func profiles() {
         let everyday = TeXPlan(size: .everyday, languages: ["collection-langgreek"], usesLetterPaper: true).profile(layout, year: 2026)
         #expect(everyday.hasPrefix("selected_scheme scheme-custom\n"))
-        #expect(everyday.contains("TEXDIR /tmp/try/usr/local/texsuite/2026\n"))
+        #expect(everyday.contains("TEXDIR /tmp/try/usr/local/texquoin/2026\n"))
         #expect(everyday.contains("collection-langgreek 1") && everyday.contains("instopt_letter 1"))
         #expect(everyday.contains("instopt_adjustpath 0"))
         #expect(TeXPlan(size: .full).profile(layout, year: 2026).hasPrefix("selected_scheme scheme-full\n"))
@@ -122,7 +122,7 @@ private func sh(_ script: String) async throws -> Int32 { try await Command.run(
     }
 }
 
-/// Puts a pretend TeX where TeXsuite installs its own.
+/// Puts a pretend TeX where TeXquoin installs its own.
 private func fakeTeX(_ bin: URL) throws {
     try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
     for name in ["pdflatex", "tlmgr"] {
@@ -143,7 +143,7 @@ private func fakeTeX(_ bin: URL) throws {
             try fakeTeX(layout.bin(2026))
             for _ in 0..<2 { #expect(try await sh(layout.activateScript(year: 2026)) == 0) }      // twice does no harm
             let found = try #require(ExistingTeX.find(layout))
-            #expect(found.year == 2026 && found.isTeXsuite)
+            #expect(found.year == 2026 && found.isTeXquoin)
             #expect(try String(contentsOf: root.appendingPathComponent("etc/paths.d/TeX"), encoding: .utf8) == "/Library/TeX/texbin\n")
 
             #expect(try await sh(layout.deactivateScript(year: 2026)) == 0)
@@ -155,7 +155,7 @@ private func fakeTeX(_ bin: URL) throws {
         }
     }
 
-    /// MacTeX stays installed, and is the default again once TeXsuite's TeX is removed.
+    /// MacTeX stays installed, and is the default again once TeXquoin's TeX is removed.
     @Test func besideMacTeX() async throws {
         try await inFolder { root in
             let layout = Layout(root: root)
@@ -181,13 +181,13 @@ private func fakeTeX(_ bin: URL) throws {
 
             #expect(try await sh(layout.deactivateScript(year: 2026)) == 0)
             let after = try #require(ExistingTeX.find(layout))
-            #expect(after.year == 2022 && !after.isTeXsuite)
+            #expect(after.year == 2022 && !after.isTeXquoin)
             #expect(fm.fileExists(atPath: root.appendingPathComponent("etc/paths.d/TeX").path))
-            #expect(!fm.fileExists(atPath: distributions.appendingPathComponent("TeXsuite-2026.texdist").path))
+            #expect(!fm.fileExists(atPath: distributions.appendingPathComponent("TeXquoin-2026.texdist").path))
         }
     }
 
-    /// If someone switched back to MacTeX by hand, removing TeXsuite leaves that choice alone.
+    /// If someone switched back to MacTeX by hand, removing TeXquoin leaves that choice alone.
     @Test func leavesAnotherDefaultAlone() async throws {
         try await inFolder { root in
             let layout = Layout(root: root)
@@ -206,7 +206,7 @@ private func fakeTeX(_ bin: URL) throws {
         try await inFolder { root in
             let fm = FileManager.default
             try fm.createDirectory(at: root.appendingPathComponent("usr/local"), withIntermediateDirectories: true)
-            try fm.createSymbolicLink(atPath: root.appendingPathComponent("usr/local/texsuite").path, withDestinationPath: "/")
+            try fm.createSymbolicLink(atPath: root.appendingPathComponent("usr/local/texquoin").path, withDestinationPath: "/")
             #expect(try await sh(Layout(root: root).prepareScript()) != 0)
         }
     }
@@ -253,7 +253,7 @@ private func fakeTeX(_ bin: URL) throws {
             #expect(uninstaller.years == [2026, 2027] && !uninstaller.hasOwnFiles && uninstaller.successor == nil)
             try await uninstaller.removeTeX(asAdministrator: run)
             #expect(paths(root) == ["usr", "usr/local", "Library", "etc", "etc/paths.d", "etc/manpaths.d"])
-            let trashed = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Trash/TeX from TeXsuite").path)
+            let trashed = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Trash/TeX from TeXquoin").path)
             #expect(Set(trashed) == ["2026", "2027", "receipt.json", "texmf-local"])
             #expect(uninstaller.years.isEmpty)
         }
@@ -280,7 +280,7 @@ private func fakeTeX(_ bin: URL) throws {
             let before = paths(root)
             await #expect(throws: Refused.self) { try await uninstaller.removeTeX { _ in throw Refused() } }
             #expect(paths(root) == before)
-            #expect(Receipt.read(layout)?.year == 2026 && ExistingTeX.find(layout)?.isTeXsuite == true)
+            #expect(Receipt.read(layout)?.year == 2026 && ExistingTeX.find(layout)?.isTeXquoin == true)
             #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("Trash").path))
         }
     }
@@ -304,7 +304,7 @@ private func fakeTeX(_ bin: URL) throws {
             #expect(uninstaller.successor?.year == 2025)
             try await uninstaller.removeTeX(asAdministrator: run)
             #expect(ExistingTeX.find(layout)?.year == 2025 && uninstaller.years.isEmpty)
-            #expect(!paths(root).contains { $0.contains("TeXsuite") || $0.contains("texsuite") })
+            #expect(!paths(root).contains { $0.contains("TeXquoin") || $0.contains("texquoin") })
         }
     }
 
@@ -321,7 +321,7 @@ private func fakeTeX(_ bin: URL) throws {
     }
 
     @Test func removesOnlyItsOwnApps() throws {
-        let folder = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("texsuite-test-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("texquoin-test-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let applications = folder.appendingPathComponent("Applications")
         func app(_ name: String, _ id: String) throws {
@@ -342,7 +342,7 @@ private func fakeTeX(_ bin: URL) throws {
 }
 
 @Suite struct PayloadTests {
-    /// A small signed app in a zip, like the ones TeXsuite carries.
+    /// A small signed app in a zip, like the ones TeXquoin carries.
     private func payload(in folder: URL, version: String = "0.2.0", sign: Bool = true) async throws -> Payload {
         let app = folder.appendingPathComponent("build/Demo.app")
         let macOS = app.appendingPathComponent("Contents/MacOS")

@@ -23,7 +23,7 @@ public struct TeXInstaller: Sendable {
             case .noMirror: "No CTAN mirror could be reached. Check your internet connection and try again."
             case .download(let what): "\(what) couldn’t be downloaded. Check your internet connection and try again."
             case .notEnoughSpace(let mb): "There isn’t enough free space. TeX needs about \((Double(mb) / 1000).formatted(.number.precision(.fractionLength(1)))) GB."
-            case .unverified: "The mirror’s package list isn’t the one TeX Live signed, so TeXsuite stopped before installing anything from it. Try again to use another mirror."
+            case .unverified: "The mirror’s package list isn’t the one TeX Live signed, so TeXquoin stopped before installing anything from it. Try again to use another mirror."
             case .newRelease: "A new yearly TeX Live is out. Choose More ▸ Install a Different Set to move to it. Your current TeX keeps working until then."
             case .failed(let what, _): what
             case .missingProgram(let name): "TeX Live was installed, but \(name) is missing. Try again."
@@ -139,7 +139,7 @@ public struct TeXInstaller: Sendable {
 
     /// A private folder with no spaces in its path, holding the script TeX Live calls as `gpg`.
     private func makeWork() throws -> URL {
-        let work = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("texsuite-\(UUID().uuidString)")
+        let work = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("texquoin-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let command = verifier.map { "'" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" }.joined(separator: " ")
         let script = work.appendingPathComponent("gpg")
@@ -250,7 +250,7 @@ public struct TeXInstaller: Sendable {
         }
 
         event(.step("Downloading packages"))
-        let profile = work.appendingPathComponent("texsuite.profile")
+        let profile = work.appendingPathComponent("texquoin.profile")
         try Data(plan.profile(layout, year: year).utf8).write(to: profile)
         let log = work.appendingPathComponent("verified")
         let environment = environment(work: work, log: log)

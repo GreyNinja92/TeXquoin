@@ -1,10 +1,10 @@
 #if DEBUG
 import AppKit
 import ScreenCaptureKit
-import TeXsuiteCore
+import TeXquoinCore
 
 /// Captures each screen of the window, for the README and for checking the design:
-/// TeXsuite --root <empty folder> --snapshots <folder>
+/// TeXquoin --root <empty folder> --snapshots <folder>
 enum Snapshots {
     static func run(into folder: String) {
         let model = SetupModel.shared
@@ -12,8 +12,8 @@ enum Snapshots {
         Task {
             let plan = TeXPlan(size: .everyday)
             let receipt = Receipt(year: 2026, plan: plan, installed: Date(timeIntervalSinceNow: -86_400 * 9), updated: Date(timeIntervalSinceNow: -86_400))
-            let ours = ExistingTeX(root: URL(fileURLWithPath: "/usr/local/texsuite/2026"), year: 2026, isTeXsuite: true)
-            let mac = ExistingTeX(root: URL(fileURLWithPath: "/usr/local/texlive/2025"), year: 2025, isTeXsuite: false)
+            let ours = ExistingTeX(root: URL(fileURLWithPath: "/usr/local/texquoin/2026"), year: 2026, isTeXquoin: true)
+            let mac = ExistingTeX(root: URL(fileURLWithPath: "/usr/local/texlive/2025"), year: 2025, isTeXquoin: false)
             let installed = Dictionary(uniqueKeysWithValues: model.apps.map { ($0.id, Payload.State.current($0.version)) })
             let screens: [(String, () -> Void)] = [
                 ("choose", { model.pretend(existing: nil, receipt: nil, states: [:]); model.phase = .choosing }),
@@ -30,7 +30,7 @@ enum Snapshots {
                 ("manage", { model.phase = .managing }),
                 ("uninstall", { model.pretend(existing: ours, receipt: receipt, states: installed, successor: mac); model.chooseWhatToRemove(pretending: true) }),
                 ("uninstall-some", { model.pretend(existing: ours, receipt: receipt, states: installed); model.removesTeX = false; model.removedApps = [model.apps[1].id] }),
-                ("removing", { model.phase = .working; model.work = .init(step: "Removing TeXfolio", kind: .removal) }),
+                ("removing", { model.phase = .working; model.work = .init(step: "Removing TeXgalley", kind: .removal) }),
                 ("removed", { model.pretend(existing: nil, receipt: nil, states: [:]); model.phase = .removed }),
                 ("failed", { model.work = .init(); model.phase = .failed(TeXInstaller.Failure.unverified.localizedDescription); model.log = ["…"] }),
             ]

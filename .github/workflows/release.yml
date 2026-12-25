@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag such as v0.1.0 builds TeXsuite and publishes it as a GitHub release.
+# Pushing a tag such as v0.1.0 builds TeXquoin and publishes it as a GitHub release.
 # The notes come from that version's section of CHANGELOG.md. See CONTRIBUTING.md.
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   release:
     name: Build and publish
-    # TeXsuite needs the macOS 27 SDK, which the macos-26 runners don't have.
+    # TeXquoin needs the macOS 27 SDK, which the macos-26 runners don't have.
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -35,7 +35,7 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_27.3.app
           xcodebuild -version
 
-      - name: Test the TeXsuiteCore package
+      - name: Test the TeXquoinCore package
         run: swift test
 
       - name: Collect the three apps
@@ -46,12 +46,12 @@ jobs:
           brew install xcodegen
           xcodegen generate
           # Without the setting, Xcode adds get-task-allow, which lets debuggers attach to the app.
-          xcodebuild -project TeXsuite.xcodeproj -scheme TeXsuite -configuration Release \
+          xcodebuild -project TeXquoin.xcodeproj -scheme TeXquoin -configuration Release \
             -derivedDataPath build CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO build
 
       - name: Package it
         run: |
-          APP=build/Build/Products/Release/TeXsuite.app
+          APP=build/Build/Products/Release/TeXquoin.app
           BUILT=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Contents/Info.plist")
           if [ "$BUILT" != "$VERSION" ]; then
             echo "::error::The built app is version $BUILT, not $VERSION."
@@ -62,16 +62,16 @@ jobs:
             echo "::error::The app is signed with get-task-allow, which a release must not have."
             exit 1
           fi
-          ditto -c -k --keepParent "$APP" "TeXsuite-$VERSION.zip"
+          ditto -c -k --keepParent "$APP" "TeXquoin-$VERSION.zip"
           # What people download is the archive, so check the app that comes out of it.
-          ditto -x -k "TeXsuite-$VERSION.zip" build/unpacked
-          codesign --verify --deep --strict build/unpacked/TeXsuite.app
-          shasum -a 256 "TeXsuite-$VERSION.zip" | tee "TeXsuite-$VERSION.zip.sha256"
-          Tools/release-notes.sh "$VERSION" "TeXsuite-$VERSION.zip" > release-notes.md
+          ditto -x -k "TeXquoin-$VERSION.zip" build/unpacked
+          codesign --verify --deep --strict build/unpacked/TeXquoin.app
+          shasum -a 256 "TeXquoin-$VERSION.zip" | tee "TeXquoin-$VERSION.zip.sha256"
+          Tools/release-notes.sh "$VERSION" "TeXquoin-$VERSION.zip" > release-notes.md
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "TeXsuite-$VERSION.zip" "TeXsuite-$VERSION.zip.sha256" \
-            --verify-tag --title "TeXsuite $VERSION" --notes-file release-notes.md
+          gh release create "$GITHUB_REF_NAME" "TeXquoin-$VERSION.zip" "TeXquoin-$VERSION.zip.sha256" \
+            --verify-tag --title "TeXquoin $VERSION" --notes-file release-notes.md

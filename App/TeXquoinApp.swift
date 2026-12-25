@@ -1,10 +1,10 @@
 import SwiftUI
 
-struct TeXsuiteApp: App {
+struct TeXquoinApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        Window("TeXsuite", id: "main") {
+        Window("TeXquoin", id: "main") {
             ContentView(model: .shared)
                 .frame(width: 720, height: 600)
                 .containerBackground(.background, for: .window)
@@ -21,7 +21,7 @@ struct TeXsuiteApp: App {
                 Button("Uninstall…") { SetupModel.shared.chooseWhatToRemove() }.disabled(!SetupModel.shared.canUninstall)
             }
             CommandGroup(replacing: .help) {
-                Link("TeXsuite Help", destination: URL(string: "https://github.com/GreyNinja92/TeXsuite#readme")!)
+                Link("TeXquoin Help", destination: URL(string: "https://github.com/GreyNinja92/TeXquoin#readme")!)
                 Link("TeX Live Documentation", destination: URL(string: "https://tug.org/texlive/doc.html")!)
             }
         }

@@ -8,11 +8,11 @@ type ShotName = keyof typeof shots;
 
 /** An app's window, rounded exactly where its own corners are. */
 export function Shot({ name, alt, sizes = "(max-width: 1200px) 100vw, 1200px", first = false }: { name: ShotName; alt: string; sizes?: string; first?: boolean }) {
-  const { width, height, corner } = shots[name];
+  const { width, height, corner, version, preview } = shots[name];
   return (
     <span className="shot">
-      <img src={`/images/${name}.webp`} srcSet={`/images/${name}-small.webp ${Math.round(width / 2)}w, /images/${name}.webp ${width}w`} sizes={sizes} width={width} height={height} alt={alt}
-        style={{ borderRadius: `${corner}cqw` }} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} decoding="async" />
+      <img src={`/images/${name}.webp?v=${version}`} srcSet={`/images/${name}-small.webp?v=${version} ${Math.round(width / 2)}w, /images/${name}.webp?v=${version} ${width}w`} sizes={sizes} width={width} height={height} alt={alt}
+        style={{ borderRadius: `${corner}cqw`, backgroundImage: `url(${preview})` }} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} decoding="async" />
     </span>
   );
 }
@@ -49,7 +49,7 @@ export function Header() {
   return (
     <header className="top">
       <div>
-        <Link href="/" className="mark"><Mark />TeXsuite</Link>
+        <Link href="/" className="mark"><Mark />TeXquoin</Link>
         <nav className="wide" aria-label="Main">{links}</nav>
         <Menu>{links}</Menu>
         <a className="btn fill mini" href={releases}>Download</a>
@@ -68,7 +68,7 @@ export function End() {
           <div className="actions"><a className="btn" href={releases}>Download from GitHub</a></div>
         </div>
         <ol>
-          <li>Download TeXsuite and unzip it.</li>
+          <li>Download TeXquoin and unzip it.</li>
           <li>Open it. It isn’t notarized by Apple, so macOS blocks it the first time: go to System Settings ▸ Privacy &amp; Security and click Open Anyway.</li>
           <li>Choose your apps and a size of TeX, and click Install.</li>
         </ol>
@@ -82,10 +82,10 @@ export function Footer() {
     <footer className="foot">
       <div>
         <div className="stack" style={{ gap: 12 }}>
-          <span className="mark"><Mark />TeXsuite</span>
+          <span className="mark"><Mark />TeXquoin</span>
           <p className="soft" style={{ maxWidth: "46ch" }}>An independent, open-source TeX distribution for macOS. Not affiliated with MacTeX, TeXstudio, Apple or the TeX Users Group.</p>
         </div>
-        <div><b>TeXsuite</b><ul>{pages.map((p) => <li key={p.path}><Link href={p.path}>{p.label}</Link></li>)}<li><a href={releases}>Releases</a></li><li><a href={github}>Source code</a></li></ul></div>
+        <div><b>TeXquoin</b><ul>{pages.map((p) => <li key={p.path}><Link href={p.path}>{p.label}</Link></li>)}<li><a href={releases}>Releases</a></li><li><a href={github}>Source code</a></li></ul></div>
         <div><b>Apps</b><ul>{apps.map((a) => <li key={a.id}><a href={a.repo}>{a.name}</a></li>)}<li><a href="https://tug.org/texlive/">TeX Live</a></li></ul></div>
       </div>
     </footer>

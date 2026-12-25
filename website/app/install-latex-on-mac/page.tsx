@@ -4,7 +4,7 @@ import { articleData, pageMetadata, releases } from "@/lib/site";
 
 const path = "/install-latex-on-mac/";
 const title = "How to install LaTeX on a Mac";
-const description = "Install LaTeX on macOS step by step with TeXsuite, MacTeX, BasicTeX or Homebrew. Then typeset your first document, add packages and fix common errors.";
+const description = "Install LaTeX on macOS step by step with TeXquoin, MacTeX, BasicTeX or Homebrew. Then typeset your first document, add packages and fix common errors.";
 export const metadata = pageMetadata(path, title, description);
 
 const first = String.raw`\documentclass{article}
@@ -27,25 +27,25 @@ export default function Page() {
     <>
       {articleData(path, title, description).map((d) => <JsonLd key={d["@type"]} data={d} />)}
       <Article title={title} lead="macOS doesn’t come with LaTeX. You need a TeX distribution, which does the typesetting, and an editor to write in. Here are the usual ways to get both."
-        contents={[["choose", "Choose a distribution"], ["texsuite", "With TeXsuite"], ["mactex", "With MacTeX"], ["basictex", "With BasicTeX"], ["homebrew", "With Homebrew"], ["check", "Check that it works"], ["first", "Your first document"], ["packages", "Add and update packages"], ["errors", "Common problems"], ["remove", "Remove it again"]]}>
+        contents={[["choose", "Choose a distribution"], ["texquoin", "With TeXquoin"], ["mactex", "With MacTeX"], ["basictex", "With BasicTeX"], ["homebrew", "With Homebrew"], ["check", "Check that it works"], ["first", "Your first document"], ["packages", "Add and update packages"], ["errors", "Common problems"], ["remove", "Remove it again"]]}>
         <h2 id="choose">Choose a TeX distribution</h2>
         <p>All of these install TeX Live, the standard TeX system on the Mac. The difference is how much of it you get, and which apps come with it.</p>
         <ul>
-          <li><strong>TeXsuite</strong>: 330 MB to 1.9 GB, with an editor, a reference manager and an equation editor. Needs macOS 27 and Apple silicon.</li>
+          <li><strong>TeXquoin</strong>: 330 MB to 1.9 GB, with an editor, a reference manager and an equation editor. Needs macOS 27 and Apple silicon.</li>
           <li><strong>MacTeX</strong>: 6.4 GB, with all of TeX Live, TeXShop, BibDesk, LaTeXiT and Ghostscript. Runs on macOS 11 and later, on any Mac.</li>
           <li><strong>BasicTeX</strong>: about 140 MB, with no apps. A small start for people who like Terminal.</li>
         </ul>
-        <p>For a closer look at the first two, see <Link href="/mactex-alternative/">TeXsuite and MacTeX compared</Link>.</p>
+        <p>For a closer look at the first two, see <Link href="/mactex-alternative/">TeXquoin and MacTeX compared</Link>.</p>
 
-        <h2 id="texsuite">Install LaTeX with TeXsuite</h2>
+        <h2 id="texquoin">Install LaTeX with TeXquoin</h2>
         <ol>
-          <li>Download TeXsuite from <a href={releases}>its releases page</a> and unzip it.</li>
-          <li>Open it. TeXsuite isn’t notarized by Apple, so macOS blocks it the first time. Go to <strong>System Settings ▸ Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</li>
+          <li>Download TeXquoin from <a href={releases}>its releases page</a> and unzip it.</li>
+          <li>Open it. TeXquoin isn’t notarized by Apple, so macOS blocks it the first time. Go to <strong>System Settings ▸ Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</li>
           <li>Choose your apps and a size of TeX. Everyday suits most papers, theses and slides.</li>
           <li>Click <strong>Install</strong> and enter an administrator’s password when macOS asks.</li>
-          <li>Open TeXfolio when it’s done.</li>
+          <li>Open TeXgalley when it’s done.</li>
         </ol>
-        <Stage view="whole"><Shot name="setup" sizes="(max-width: 900px) 84vw, 600px" alt="TeXsuite’s set-up window: TeXfolio, BibStudio and TeXset are selected, with the Everyday size of TeX" /></Stage>
+        <Stage view="whole"><Shot name="setup" sizes="(max-width: 900px) 84vw, 600px" alt="TeXquoin’s set-up window: TeXgalley, TeXibid and TeXsurd are selected, with the Everyday size of TeX" /></Stage>
 
         <h2 id="mactex">Install LaTeX with MacTeX</h2>
         <ol>
@@ -70,13 +70,13 @@ export default function Page() {
         <h2 id="first">Typeset your first LaTeX document</h2>
         <p>Create a new document in your editor, paste this in and save it as <code>first.tex</code>:</p>
         <pre><code>{first}</code></pre>
-        <p>In TeXfolio or TeXShop, press <strong>⌘T</strong> to typeset. The PDF appears beside your source, or in its own window. In Terminal, run this in the folder with your file:</p>
+        <p>In TeXgalley or TeXShop, press <strong>⌘T</strong> to typeset. The PDF appears beside your source, or in its own window. In Terminal, run this in the folder with your file:</p>
         <pre><code>{"pdflatex first.tex\nopen first.pdf"}</code></pre>
 
         <h2 id="packages">Add and update LaTeX packages</h2>
         <p><code>tlmgr</code> is TeX Live’s package manager. This adds a package, then updates everything you have:</p>
         <pre><code>{"tlmgr install siunitx\ntlmgr update --self --all"}</code></pre>
-        <p>With TeXsuite’s TeX that’s all you need. With MacTeX and BasicTeX, put <code>sudo</code> in front, because their folders belong to the system. MacTeX users can use TeX Live Utility instead.</p>
+        <p>With TeXquoin’s TeX that’s all you need. With MacTeX and BasicTeX, put <code>sudo</code> in front, because their folders belong to the system. MacTeX users can use TeX Live Utility instead.</p>
 
         <h2 id="errors">Common LaTeX problems on a Mac</h2>
         <h3>“command not found: pdflatex”</h3>
@@ -90,9 +90,9 @@ export default function Page() {
         <p>In the editor’s settings, set the path to TeX to <code>/Library/TeX/texbin</code>.</p>
 
         <h2 id="remove">Remove LaTeX from your Mac</h2>
-        <p><strong>TeXsuite:</strong> open it and choose <strong>More ▸ Remove TeX</strong>, then drag the apps you don’t want to the Trash.</p>
+        <p><strong>TeXquoin:</strong> open it and click <strong>Uninstall…</strong>, then tick TeX, any of the apps, or everything.</p>
         <p><strong>MacTeX:</strong> follow the instructions on <a href="https://tug.org/mactex/">the MacTeX site</a>. Its TeX is in <code>/usr/local/texlive</code> and its apps are in <code>/Applications/TeX</code>.</p>
-        <p>More questions? See the <Link href="/faq/">TeXsuite FAQ</Link>.</p>
+        <p>More questions? See the <Link href="/faq/">TeXquoin FAQ</Link>.</p>
       </Article>
     </>
   );

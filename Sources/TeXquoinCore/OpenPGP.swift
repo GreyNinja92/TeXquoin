@@ -14,8 +14,8 @@ public enum OpenPGP {
         public var errorDescription: String? {
             switch self {
             case .malformed(let what): "The signature couldn’t be read (\(what))."
-            case .unsupported(let what): "The signature uses \(what), which TeXsuite can’t check."
-            case .unknownKey(let id): "The file is signed with a key TeXsuite doesn’t know (\(id))."
+            case .unsupported(let what): "The signature uses \(what), which TeXquoin can’t check."
+            case .unknownKey(let id): "The file is signed with a key TeXquoin doesn’t know (\(id))."
             case .badSignature: "The signature doesn’t match the file."
             }
         }
@@ -235,13 +235,13 @@ public enum TeXLiveSignature {
         guard expected == actual else { throw OpenPGP.Failure.badSignature }
     }
 
-    public static let logVariable = "TEXSUITE_VERIFIED_LOG"
+    public static let logVariable = "TEXQUOIN_VERIFIED_LOG"
 
     /// Answers the two ways TeX Live's Perl modules call `gpg`: `--version`, and
     /// `… --status-file <file> --verify <signature> <file>`. Returns the exit status.
     /// Every file that passes is noted in the log, so a run that checked nothing is noticed.
     public static func runAsGPG(_ arguments: [String], environment: [String: String] = ProcessInfo.processInfo.environment) -> Int32 {
-        if arguments.contains("--version") { print("gpg (TeXsuite signature check) 1.0"); return 0 }
+        if arguments.contains("--version") { print("gpg (TeXquoin signature check) 1.0"); return 0 }
         guard let v = arguments.firstIndex(of: "--verify"), v + 2 < arguments.count else { return 2 }
         let signature = URL(fileURLWithPath: arguments[v + 1]), file = URL(fileURLWithPath: arguments[v + 2])
         var status = "[GNUPG:] ERRSIG\n"
@@ -258,7 +258,7 @@ public enum TeXLiveSignature {
             }
         } catch {
             // Deliberately not NO_PUBKEY: TeX Live carries on after that, and stops after this.
-            print("TeXsuite: \(error.localizedDescription)")
+            print("TeXquoin: \(error.localizedDescription)")
             result = 1
         }
         if let s = arguments.firstIndex(of: "--status-file"), s + 1 < arguments.count {

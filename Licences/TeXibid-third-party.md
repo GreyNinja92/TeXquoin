@@ -1,6 +1,6 @@
 # Third-party notices
 
-BibStudio is an independent project. It is not affiliated with or endorsed by
+TeXibid is an independent project. It is not affiliated with or endorsed by
 the BibDesk project. Some files in this repository come from BibDesk or from
 public BibTeX archives; they keep their original licences, given below.
 
@@ -19,7 +19,7 @@ These files are taken from BibDesk, converted where noted:
 | `Tests/BibCoreTests/Fixtures/tugboat.bib` | `testfiles/tugboat.bib` (see below) |
 | `Tests/BibCoreTests/Fixtures/grosse-eric.bib` | `testfiles/grosse-eric.bib` (see below) |
 
-BibStudio also implements BibDesk's file conventions (linked-file and group
+TeXibid also implements BibDesk's file conventions (linked-file and group
 comments, `@bibdesk_info`), its cite-key and AutoFile format language and its
 template syntax, and was written while reading BibDesk's source code. Its own code is new; it does not copy BibDesk's
 Objective-C.

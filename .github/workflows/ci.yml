@@ -13,7 +13,7 @@ permissions:
 jobs:
   test:
     name: Build and test
-    # TeXsuite needs the macOS 27 SDK (Xcode 27), which the macos-26 runners don't have.
+    # TeXquoin needs the macOS 27 SDK (Xcode 27), which the macos-26 runners don't have.
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -21,22 +21,22 @@ jobs:
 
       - name: Select Xcode 27
         run: |
-          # Use the newest Xcode on the runner; TeXsuite needs Xcode 27 or later.
+          # Use the newest Xcode on the runner; TeXquoin needs Xcode 27 or later.
           XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
           if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
           xcodebuild -version
           swift --version
           MAJOR=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
           if [ "$MAJOR" -lt 27 ]; then
-            echo "::error::This runner's newest Xcode is $MAJOR; TeXsuite needs Xcode 27 (macOS 27 SDK)."
+            echo "::error::This runner's newest Xcode is $MAJOR; TeXquoin needs Xcode 27 (macOS 27 SDK)."
             exit 1
           fi
 
       # None of these tests download or install TeX.
-      - name: Test the TeXsuiteCore package
+      - name: Test the TeXquoinCore package
         run: swift test
 
-      # Apps that have no release yet are left out here; a TeXsuite release needs them all.
+      # Apps that have no release yet are left out here; a TeXquoin release needs them all.
       - name: Collect the apps
         run: Tools/make-payload.py --released-only
 
@@ -47,7 +47,7 @@ jobs:
 
       - name: Build the app
         run: |
-          xcodebuild -project TeXsuite.xcodeproj -scheme TeXsuite -configuration Debug \
+          xcodebuild -project TeXquoin.xcodeproj -scheme TeXquoin -configuration Debug \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 
       # The release notes come from the changelog, so catch a version with no entry here.

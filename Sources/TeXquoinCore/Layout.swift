@@ -8,7 +8,7 @@ public struct Layout: Sendable, Equatable {
     public var isSystem: Bool { root.path == "/" }
     private func at(_ path: String) -> URL { isSystem ? URL(fileURLWithPath: "/" + path) : root.appendingPathComponent(path) }
 
-    public var base: URL { at("usr/local/texsuite") }
+    public var base: URL { at("usr/local/texquoin") }
     public func texRoot(_ year: Int) -> URL { base.appendingPathComponent(String(year)) }
     public func bin(_ year: Int) -> URL { texRoot(year).appendingPathComponent("bin/universal-darwin") }
     public var local: URL { base.appendingPathComponent("texmf-local") }
@@ -29,10 +29,10 @@ public struct Layout: Sendable, Equatable {
         "#!/bin/sh\nset -eu\numask 022\nPATH=/usr/bin:/bin:/usr/sbin:/sbin\nR=\(Self.quoted(isSystem ? "" : root.path))\n"
     }
 
-    /// Makes `/usr/local/texsuite` and gives it to the user.
+    /// Makes `/usr/local/texquoin` and gives it to the user.
     public func prepareScript(user: uid_t = getuid(), group: gid_t = getgid()) -> String {
         preamble + """
-            B="$R/usr/local/texsuite"
+            B="$R/usr/local/texquoin"
             if [ -L "$B" ]; then echo "$B is a link, not a folder." >&2; exit 1; fi
             mkdir -p "$B"
             chown \(user):\(group) "$B"
@@ -46,9 +46,9 @@ public struct Layout: Sendable, Equatable {
         preamble + """
             Y=\(year)
             D="$R/Library/TeX/Distributions"
-            N="TeXsuite-$Y.texdist"
+            N="TeXquoin-$Y.texdist"
             C="$D/$N/Contents"
-            U=../../../../../usr/local/texsuite
+            U=../../../../../usr/local/texquoin
             if [ -e "$D/.DefaultTeX/Contents" ] && [ ! -L "$D/.DefaultTeX/Contents" ]; then
               echo "$D/.DefaultTeX/Contents isn't a link." >&2; exit 1
             fi
@@ -65,8 +65,8 @@ public struct Layout: Sendable, Equatable {
             for A in arm64 x86-64 texbin; do ln -sfn universal "$C/Programs/$A"; done
             OLD=$(readlink "$D/.DefaultTeX/Contents" || true)
             case "$OLD" in
-              ""|../TeXsuite-*) ;;
-              *) ln -sfn "$OLD" "$D/.DefaultTeX/BeforeTeXsuite" ;;
+              ""|../TeXquoin-*) ;;
+              *) ln -sfn "$OLD" "$D/.DefaultTeX/BeforeTeXquoin" ;;
             esac
             ln -sfn "../$N/Contents" "$D/.DefaultTeX/Contents"
             link() { if [ ! -e "$2" ] && [ ! -L "$2" ]; then ln -s "$1" "$2"; fi; }
@@ -82,16 +82,16 @@ public struct Layout: Sendable, Equatable {
             """
     }
 
-    /// Takes TeXsuite's TeX out of macOS's TeX folder and goes back to the TeX that was the
+    /// Takes TeXquoin's TeX out of macOS's TeX folder and goes back to the TeX that was the
     /// default before, if it's still there. Removes links one by one, and folders only if empty.
     public func deactivateScript(year: Int) -> String {
         preamble + """
             Y=\(year)
             D="$R/Library/TeX/Distributions"
-            C="$D/TeXsuite-$Y.texdist/Contents"
+            C="$D/TeXquoin-$Y.texdist/Contents"
             unlink_it() { if [ -L "$1" ]; then rm "$1"; fi; }
-            if [ "$(readlink "$D/.DefaultTeX/Contents" || true)" = "../TeXsuite-$Y.texdist/Contents" ]; then
-              OLD=$(readlink "$D/.DefaultTeX/BeforeTeXsuite" || true)
+            if [ "$(readlink "$D/.DefaultTeX/Contents" || true)" = "../TeXquoin-$Y.texdist/Contents" ]; then
+              OLD=$(readlink "$D/.DefaultTeX/BeforeTeXquoin" || true)
               if [ -n "$OLD" ] && [ -d "$D/.DefaultTeX/$OLD" ]; then
                 ln -sfn "$OLD" "$D/.DefaultTeX/Contents"
               else
@@ -102,24 +102,24 @@ public struct Layout: Sendable, Equatable {
                 if [ "$(cat "$R/etc/paths.d/TeX" 2>/dev/null)" = /Library/TeX/texbin ]; then rm "$R/etc/paths.d/TeX"; fi
                 if [ "$(cat "$R/etc/manpaths.d/TeX" 2>/dev/null)" = /Library/TeX/Distributions/.DefaultTeX/Contents/Man ]; then rm "$R/etc/manpaths.d/TeX"; fi
               fi
-              unlink_it "$D/.DefaultTeX/BeforeTeXsuite"
+              unlink_it "$D/.DefaultTeX/BeforeTeXquoin"
             fi
             for L in Root Doc Man Info TexmfLocal TexmfSysVar AllTexmf/texmf-dist AllTexmf/texmf-local Programs/universal Programs/arm64 Programs/x86-64 Programs/texbin; do
               unlink_it "$C/$L"
             done
-            for F in "$C/AllTexmf" "$C/Programs" "$C" "$D/TeXsuite-$Y.texdist"; do rmdir "$F" 2>/dev/null || true; done
+            for F in "$C/AllTexmf" "$C/Programs" "$C" "$D/TeXquoin-$Y.texdist"; do rmdir "$F" 2>/dev/null || true; done
 
             """
     }
 
-    /// Takes away the folders TeXsuite's TeX leaves empty, for when nothing of it stays.
+    /// Takes away the folders TeXquoin's TeX leaves empty, for when nothing of it stays.
     public func tidyScript() -> String {
         preamble + """
             D="$R/Library/TeX/Distributions"
             if [ ! -L "$D/.DefaultTeX/Contents" ] && [ ! -e "$D/.DefaultTeX/Contents" ] && [ "$(readlink "$D/Programs/texbin" || true)" = ../.DefaultTeX/Contents/Programs/texbin ]; then
               rm "$D/Programs/texbin"
             fi
-            for F in "$D/.DefaultTeX" "$D/Programs" "$D" "$R/Library/TeX" "$R/usr/local/texsuite"; do
+            for F in "$D/.DefaultTeX" "$D/Programs" "$D" "$R/Library/TeX" "$R/usr/local/texquoin"; do
               if [ ! -L "$F" ]; then rmdir "$F" 2>/dev/null || true; fi
             done
 
@@ -137,7 +137,7 @@ public struct Layout: Sendable, Equatable {
         try fm.moveItem(at: url, to: target)
     }
 
-    /// Moves TeXsuite's TeX to the Trash. `texmf-local`, where people keep their own files, stays.
+    /// Moves TeXquoin's TeX to the Trash. `texmf-local`, where people keep their own files, stays.
     public func trashTeX(year: Int) throws {
         guard (2000..<2100).contains(year) else { return }
         let fm = FileManager.default
@@ -147,7 +147,7 @@ public struct Layout: Sendable, Equatable {
     }
 }
 
-/// What TeXsuite installed, kept beside it.
+/// What TeXquoin installed, kept beside it.
 public struct Receipt: Codable, Equatable, Sendable {
     public var year: Int
     public var plan: TeXPlan
@@ -175,10 +175,10 @@ public struct Receipt: Codable, Equatable, Sendable {
 public struct ExistingTeX: Equatable, Sendable {
     public var root: URL
     public var year: Int?
-    public var isTeXsuite: Bool
+    public var isTeXquoin: Bool
     public var title: String { "TeX Live" + (year.map { " \($0)" } ?? "") }
 
-    public init(root: URL, year: Int?, isTeXsuite: Bool) { (self.root, self.year, self.isTeXsuite) = (root, year, isTeXsuite) }
+    public init(root: URL, year: Int?, isTeXquoin: Bool) { (self.root, self.year, self.isTeXquoin) = (root, year, isTeXquoin) }
 
     public static func find(_ layout: Layout) -> ExistingTeX? { find(layout, texbin: layout.texbin) }
     static func find(_ layout: Layout, texbin: URL) -> ExistingTeX? {
@@ -187,6 +187,6 @@ public struct ExistingTeX: Equatable, Sendable {
         let root = bin.deletingLastPathComponent().deletingLastPathComponent()
         let release = (try? String(contentsOf: root.appendingPathComponent("release-texlive.txt"), encoding: .utf8)) ?? ""
         return ExistingTeX(root: root, year: TeXInstaller.year(inRelease: release),
-                           isTeXsuite: root.path.hasPrefix(layout.base.resolvingSymlinksInPath().path + "/"))
+                           isTeXquoin: root.path.hasPrefix(layout.base.resolvingSymlinksInPath().path + "/"))
     }
 }

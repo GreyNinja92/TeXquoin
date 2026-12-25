@@ -1,12 +1,12 @@
 import Foundation
-import TeXsuiteCore
+import TeXquoinCore
 
 setvbuf(stdout, nil, _IOLBF, 0)
 
 // A driver for trying the core without the app. Everything goes under --root, never the real system.
-//   texsuite-tool install --root /tmp/try --size small [--repository URL-or-folder]
-//   texsuite-tool update --root /tmp/try
-//   texsuite-tool mirror --root /tmp/try      (which mirror it would use, and why not the others)
+//   texquoin-tool install --root /tmp/try --size small [--repository URL-or-folder]
+//   texquoin-tool update --root /tmp/try
+//   texquoin-tool mirror --root /tmp/try      (which mirror it would use, and why not the others)
 let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments.contains("--verify") || arguments.contains("--version") { exit(TeXLiveSignature.runAsGPG(arguments)) }
 
@@ -14,7 +14,7 @@ func option(_ name: String) -> String? {
     arguments.firstIndex(of: name).flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil }
 }
 guard let command = arguments.first, let root = option("--root"), root != "/" else {
-    print("usage: texsuite-tool install|update|mirror --root <folder> [--size small|everyday|full] [--repository <url>]")
+    print("usage: texquoin-tool install|update|mirror --root <folder> [--size small|everyday|full] [--repository <url>]")
     exit(2)
 }
 let layout = Layout(root: URL(fileURLWithPath: root))

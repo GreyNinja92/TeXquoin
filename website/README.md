@@ -1,4 +1,4 @@
-# TeXsuite website
+# TeXquoin website
 
 A static Next.js site: home, MacTeX comparison, install guide and FAQ.
 

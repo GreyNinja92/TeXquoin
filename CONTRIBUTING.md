@@ -1,4 +1,4 @@
-# Contributing to TeXsuite
+# Contributing to TeXquoin
 
 ## Setting up
 
@@ -6,20 +6,20 @@ You need macOS 27, Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen
 
 ```bash
 Tools/make-payload.py          # collects the apps named in apps.json
-xcodegen generate              # creates TeXsuite.xcodeproj from project.yml
-open TeXsuite.xcodeproj
+xcodegen generate              # creates TeXquoin.xcodeproj from project.yml
+open TeXquoin.xcodeproj
 ```
 
 An app with no release yet has `"sha256": null` in `apps.json`. Build it from a checkout with
-`--local TeXfolio=<folder>`, or leave it out with `--released-only`.
+`--local TeXgalley=<folder>`, or leave it out with `--released-only`.
 
 ## Where things go
 
-- **`Sources/TeXsuiteCore`** is everything without a window: the choice of packages
+- **`Sources/TeXquoinCore`** is everything without a window: the choice of packages
   (`TeXPlan`), folders and links (`Layout`), TeX Live's installer (`TeXInstaller`),
   signatures (`OpenPGP`) and the three apps (`Payload`).
 - **`App`** is the SwiftUI app. `SetupModel` holds the state, `ContentView` the screens.
-- **`Sources/texsuite-tool`** runs the core from Terminal, for development.
+- **`Sources/texquoin-tool`** runs the core from Terminal, for development.
 
 ## Trying it safely
 
@@ -27,7 +27,7 @@ Don't test on your own TeX. A Debug build does everything in an ordinary folder,
 asking for a password:
 
 ```bash
-APP=build/Build/Products/Debug/TeXsuite.app/Contents/MacOS/TeXsuite
+APP=build/Build/Products/Debug/TeXquoin.app/Contents/MacOS/TeXquoin
 mkdir /tmp/try
 $APP --root /tmp/try                                          # click through it
 $APP --root /tmp/try --unattended --size small                # or let it run
@@ -53,7 +53,7 @@ $APP --root /tmp/empty --snapshots docs                       # photograph every
 4. Commit and push to `main`, then tag that commit:
 
    ```bash
-   git tag -a v0.2.0 -m "TeXsuite 0.2.0"
+   git tag -a v0.2.0 -m "TeXquoin 0.2.0"
    git push origin v0.2.0
    ```
 

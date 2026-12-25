@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Collects the apps TeXsuite carries into App/Payload.
+"""Collects the apps TeXquoin carries into App/Payload.
 
 Each app comes from the GitHub release named in apps.json and must match its SHA-256 there.
 While an app has no release yet, build it from a local checkout instead:
 
-    Tools/make-payload.py --local TeXfolio=../texshop-modern
+    Tools/make-payload.py --local TeXgalley=../texshop-modern
 
 A build from a checkout uses its last commit, not uncommitted changes.
 """
@@ -61,7 +61,7 @@ def main():
     entries = []
     for app in apps:
         name = app["name"]
-        with tempfile.TemporaryDirectory(prefix="texsuite-payload-") as folder:
+        with tempfile.TemporaryDirectory(prefix="texquoin-payload-") as folder:
             work = pathlib.Path(folder)
             bundle = from_checkout(app, local[name], work) if name in local else from_release(app, work)
             run("codesign", "--verify", "--deep", "--strict", bundle)

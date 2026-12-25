@@ -3,8 +3,8 @@ import { Article, JsonLd } from "@/components/parts";
 import { faq } from "@/lib/faq";
 import { github, pageMetadata } from "@/lib/site";
 
-const title = "Questions about TeXsuite";
-export const metadata = pageMetadata("/faq/", "FAQ: installing and using TeXsuite", "Answers about TeXsuite: supported Macs, disk space, keeping MacTeX, adding LaTeX packages, Ghostscript, security and how to remove it.");
+const title = "Questions about TeXquoin";
+export const metadata = pageMetadata("/faq/", "FAQ: installing and using TeXquoin", "Answers about TeXquoin: supported Macs, disk space, keeping MacTeX, adding LaTeX packages, Ghostscript, security and how to remove it.");
 
 const id = (group: string) => group.toLowerCase().replace(/ /g, "-");
 const data = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.flatMap((g) => g.items).map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })) };

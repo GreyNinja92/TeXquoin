@@ -1,5 +1,5 @@
 import Foundation
-import TeXsuiteCore
+import TeXquoinCore
 
 /// Runs one of `Layout`'s short scripts as an administrator, through macOS's own password prompt.
 enum Administrator {
@@ -9,7 +9,7 @@ enum Administrator {
         case open(String)
         var errorDescription: String? {
             switch self {
-            case .declined: "TeXsuite needs an administrator’s permission to change macOS’s TeX folder. TeX wasn’t changed."
+            case .declined: "TeXquoin needs an administrator’s permission to change macOS’s TeX folder. TeX wasn’t changed."
             case .open(let app): "\(app) is open. Quit it, then try again."
             case .failed(let why): "macOS’s TeX folder couldn’t be changed. \(why)"
             }
