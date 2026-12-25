@@ -2,13 +2,13 @@
 
 A static Next.js site: home, MacTeX comparison, install guide and FAQ.
 
-Live at https://texsuite.amplify.app.
+Live at https://texquoin.amplify.app.
 
 ```bash
 npm install
 npm run dev        # http://localhost:3417
 npm run check      # types
-NEXT_PUBLIC_SITE_URL=https://texsuite.amplify.app npm run build   # writes out/
+NEXT_PUBLIC_SITE_URL=https://texquoin.amplify.app npm run build   # writes out/
 ```
 
 It's hosted on AWS Amplify, set up in `amplify.jsonc`. A push to GitHub doesn't deploy it. From this

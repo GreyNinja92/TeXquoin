@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://texsuite.amplify.app">Website</a> ·
-  <a href="https://texsuite.amplify.app/install-latex-on-mac/">Install guide</a> ·
-  <a href="https://texsuite.amplify.app/mactex-alternative/">Compared with MacTeX</a> ·
-  <a href="https://texsuite.amplify.app/faq/">FAQ</a>
+  <a href="https://texquoin.amplify.app">Website</a> ·
+  <a href="https://texquoin.amplify.app/install-latex-on-mac/">Install guide</a> ·
+  <a href="https://texquoin.amplify.app/mactex-alternative/">Compared with MacTeX</a> ·
+  <a href="https://texquoin.amplify.app/faq/">FAQ</a>
 </p>
 
 <p align="center">
